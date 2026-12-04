@@ -1,5 +1,3 @@
-local utils = require("utils")
-
 local lsp_log_max_size = 10 * 1024 * 1024
 local lsp_log_stat = vim.uv.fs_stat(vim.lsp.log.get_filename())
 if lsp_log_stat and lsp_log_stat.size > lsp_log_max_size then
@@ -26,44 +24,6 @@ local completion_kind_hl = {
 	Text = "@string",
 	Variable = "@variable",
 }
-
-local lsp_format_on_save = function(bufnr)
-	if not vim.g.format_on_save_enabled then
-		return
-	end
-
-	local ft = vim.bo[bufnr].filetype
-	local preferred = nil
-	if ft == "python" then
-		preferred = utils.has_tool_in_venv("ruff") and "ruff" or "pylsp"
-	end
-
-	if ft == "python" and preferred == "ruff" then
-		vim.lsp.buf.code_action({
-			context = {
-				only = { "source.fixAll" },
-				diagnostics = {},
-			},
-			apply = true,
-		})
-	end
-
-	vim.defer_fn(function()
-		vim.lsp.buf.format({
-			bufnr = bufnr,
-			filter = function(filter_client)
-				if filter_client.name == "null-ls" then
-					return false
-				end
-				if preferred then
-					return filter_client.name == preferred
-				end
-				return filter_client.name ~= "null-ls"
-			end,
-			async = false,
-		})
-	end, 200)
-end
 
 local setup_user_lsp_config = function(event)
 	-- Buffer local mappings.
@@ -161,28 +121,6 @@ local setup_user_lsp_config = function(event)
 			callback = vim.lsp.buf.clear_references,
 		})
 	end
-
-	if
-		client
-		and client.name ~= "null-ls"
-		and client:supports_method(vim.lsp.protocol.Methods.textDocument_formatting)
-	then
-		local lsp_formatting_group = vim.api.nvim_create_augroup("LspFormatting", { clear = false })
-
-		vim.api.nvim_clear_autocmds({
-			group = "LspFormatting",
-			buffer = event.buf,
-		})
-
-		vim.api.nvim_create_autocmd("BufWritePre", {
-			desc = "LSP formatting",
-			group = lsp_formatting_group,
-			buffer = event.buf,
-			callback = function()
-				lsp_format_on_save(event.buf)
-			end,
-		})
-	end
 end
 
 local capabilities = vim.lsp.protocol.make_client_capabilities()
@@ -190,130 +128,7 @@ capabilities.general = capabilities.general or {}
 capabilities.general.positionEncodings = { "utf-16" }
 vim.lsp.config("*", { capabilities = capabilities })
 
--- https://github.com/neovim/nvim-lspconfig/blob/master/doc/configs.md#lua_ls
-vim.lsp.config("lua_ls", {
-	on_init = function(client)
-		if client.workspace_folders then
-			local path = client.workspace_folders[1].name
-			if
-				path ~= vim.fn.stdpath("config")
-				and (vim.uv.fs_stat(path .. "/.luarc.json") or vim.uv.fs_stat(path .. "/.luarc.jsonc"))
-			then
-				return
-			end
-		end
-
-		client.config.settings.Lua = vim.tbl_deep_extend("force", client.config.settings.Lua, {
-			runtime = {
-				version = "LuaJIT",
-				path = {
-					"lua/?.lua",
-					"lua/?/init.lua",
-				},
-			},
-			workspace = {
-				library = {
-					vim.env.VIMRUNTIME,
-					"${3rd}/luv/library",
-					"${3rd}/busted/library",
-				},
-				ignoreDir = {
-					"pack/plugins/start",
-					"pack/colorscheme/start",
-				},
-				checkThirdParty = "Disable",
-			},
-		})
-	end,
-	settings = {
-		Lua = {},
-	},
-})
-
-local typos_config_path = vim.fs.joinpath(vim.fn.stdpath("config"), "typos.toml")
-vim.lsp.config("typos_lsp", {
-	workspace_required = true,
-	capabilities = capabilities,
-	init_options = {
-		config = typos_config_path,
-		diagnosticSeverity = "Hint",
-	},
-})
-
--- ruff supersedes pylsp's linters and formatters where the project provides it
-local pylsp_settings = function()
-	local has_autopep8 = utils.has_tool_in_venv("autopep8")
-	local has_black = utils.has_tool_in_venv("black")
-	local has_isort = utils.has_tool_in_venv("isort")
-	local has_yapf = utils.has_tool_in_venv("yapf")
-	local has_ruff = utils.has_tool_in_venv("ruff")
-	local has_mypy = utils.has_tool_in_venv("mypy")
-	local has_pylint = utils.has_tool_in_venv("pylint")
-
-	return {
-		pylsp = {
-			plugins = {
-				-- Formatters: only enable one
-				autopep8 = { enabled = not has_ruff and has_autopep8 and not has_black and not has_yapf },
-				black = { enabled = not has_ruff and has_black },
-				yapf = { enabled = not has_ruff and has_yapf and not has_black },
-				isort = { enabled = not has_ruff and has_isort },
-				-- Linters: only enable one
-				pyflakes = { enabled = not has_ruff and not has_mypy },
-				pycodestyle = { enabled = not has_ruff and not has_black and not has_yapf and not has_autopep8 },
-				mccabe = { enabled = false },
-				pylint = { enabled = not has_ruff and has_pylint },
-			},
-		},
-	}
-end
-
-local push_pylsp_settings = function(client)
-	client.config.settings = pylsp_settings()
-	client:notify("workspace/didChangeConfiguration", {
-		settings = client.config.settings,
-	})
-end
-
-vim.lsp.config("pylsp", {
-	on_init = push_pylsp_settings,
-})
-
--- pylsp always answers navigation; ruff starts only where the project has it
-vim.lsp.enable("pylsp")
-
-local function refresh_python_ls()
-	vim.lsp.enable("ruff", utils.has_tool_in_venv("ruff"))
-
-	for _, client in ipairs(vim.lsp.get_clients({ name = "pylsp" })) do
-		push_pylsp_settings(client)
-	end
-end
-
-vim.api.nvim_create_autocmd({ "VimEnter", "DirChanged" }, {
-	group = vim.api.nvim_create_augroup("PythonLsGate", { clear = true }),
-	callback = refresh_python_ls,
-})
-
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = vim.api.nvim_create_augroup("UserLspConfig", {}),
 	callback = setup_user_lsp_config,
 })
-
-vim.g.format_on_save_enabled = true
-
-local toggle_format_on_save = function()
-	vim.g.format_on_save_enabled = not vim.g.format_on_save_enabled
-	if vim.g.format_on_save_enabled then
-		vim.notify("[null-ls] Auto-format on save ENABLED")
-	else
-		vim.notify("[null-ls] Auto-format on save DISABLED")
-	end
-end
-vim.api.nvim_create_user_command("ToggleFormatOnSave", toggle_format_on_save, {})
-
-local format = function()
-	local bufnr = vim.api.nvim_get_current_buf()
-	lsp_format_on_save(bufnr)
-end
-vim.api.nvim_create_user_command("Format", format, {})

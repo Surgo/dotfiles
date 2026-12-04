@@ -172,7 +172,9 @@
       "Bash(git submodule update*)"
     ],
     "defaultMode": "auto",
-    "additionalDirectories": ["~/Repos/obsidian-vault"]
+    "additionalDirectories": [
+      "~/Repos/obsidian-vault"
+    ]
   },
   "skillOverrides": {
     "claude-api": "off",
@@ -219,6 +221,20 @@
       "gh label list*",
       "gh status*"
     ]
+  },
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": 1000000
+    }
   },
   "tui": "default",
   "theme": "auto"
