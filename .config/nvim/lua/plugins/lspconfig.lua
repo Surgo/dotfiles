@@ -27,44 +27,6 @@ local completion_kind_hl = {
 	Variable = "@variable",
 }
 
-local lsp_format_on_save = function(bufnr)
-	if not vim.g.format_on_save_enabled then
-		return
-	end
-
-	local ft = vim.bo[bufnr].filetype
-	local preferred = nil
-	if ft == "python" then
-		preferred = utils.has_tool_in_venv("ruff") and "ruff" or "pylsp"
-	end
-
-	if ft == "python" and preferred == "ruff" then
-		vim.lsp.buf.code_action({
-			context = {
-				only = { "source.fixAll" },
-				diagnostics = {},
-			},
-			apply = true,
-		})
-	end
-
-	vim.defer_fn(function()
-		vim.lsp.buf.format({
-			bufnr = bufnr,
-			filter = function(filter_client)
-				if filter_client.name == "null-ls" then
-					return false
-				end
-				if preferred then
-					return filter_client.name == preferred
-				end
-				return filter_client.name ~= "null-ls"
-			end,
-			async = false,
-		})
-	end, 200)
-end
-
 local setup_user_lsp_config = function(event)
 	-- Buffer local mappings.
 	-- See `:help vim.lsp.*` for documentation on any of the below functions
@@ -159,28 +121,6 @@ local setup_user_lsp_config = function(event)
 		vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI" }, {
 			buffer = event.buf,
 			callback = vim.lsp.buf.clear_references,
-		})
-	end
-
-	if
-		client
-		and client.name ~= "null-ls"
-		and client:supports_method(vim.lsp.protocol.Methods.textDocument_formatting)
-	then
-		local lsp_formatting_group = vim.api.nvim_create_augroup("LspFormatting", { clear = false })
-
-		vim.api.nvim_clear_autocmds({
-			group = "LspFormatting",
-			buffer = event.buf,
-		})
-
-		vim.api.nvim_create_autocmd("BufWritePre", {
-			desc = "LSP formatting",
-			group = lsp_formatting_group,
-			buffer = event.buf,
-			callback = function()
-				lsp_format_on_save(event.buf)
-			end,
 		})
 	end
 end
@@ -301,33 +241,3 @@ vim.api.nvim_create_autocmd("LspAttach", {
 	group = vim.api.nvim_create_augroup("UserLspConfig", {}),
 	callback = setup_user_lsp_config,
 })
-
-vim.g.format_on_save_enabled = true
-
-local toggle_format_on_save = function()
-	vim.g.format_on_save_enabled = not vim.g.format_on_save_enabled
-	if vim.g.format_on_save_enabled then
-		vim.notify("[null-ls] Auto-format on save ENABLED")
-	else
-		vim.notify("[null-ls] Auto-format on save DISABLED")
-	end
-end
-vim.api.nvim_create_user_command("ToggleFormatOnSave", toggle_format_on_save, {})
-
-local format = function()
-	local bufnr = vim.api.nvim_get_current_buf()
-	local clients = vim.lsp.get_clients({ bufnr = bufnr, method = "textDocument/formatting" })
-	local has_client = function(is_null_ls)
-		return vim.iter(clients):any(function(client)
-			return (client.name == "null-ls") == is_null_ls
-		end)
-	end
-
-	if has_client(false) then
-		lsp_format_on_save(bufnr)
-	end
-	if has_client(true) and vim.g.format_on_save_enabled then
-		vim.lsp.buf.format({ bufnr = bufnr, name = "null-ls", async = false })
-	end
-end
-vim.api.nvim_create_user_command("Format", format, {})
