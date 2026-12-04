@@ -8,14 +8,10 @@ vim.schedule(function()
 		ensure_installed = {
 			-- Docker
 			"hadolint",
-			-- Markdown
-			"markdownlint",
 			-- "vale",  # Not tested yet
 			-- JSON
 			"jsonlint",
 			"jq",
-			-- Lua
-			"stylua",
 			-- Python
 			"debugpy",
 			-- Rust
@@ -23,8 +19,6 @@ vim.schedule(function()
 			-- Shell
 			"shellcheck",
 			"shfmt",
-			-- SQL
-			"sql_formatter",
 			-- YAML
 			"actionlint",
 			"yamllint",
@@ -32,6 +26,13 @@ vim.schedule(function()
 			-- Zsh
 			"beautysh",
 		},
-		handlers = {},
+		handlers = {
+			markdownlint = function() end,
+			shfmt = function() end,
+			sql_formatter = function() end,
+			sqruff = function() end,
+			stylelint = function() end,
+			stylua = function() end,
+		},
 	})
 end)

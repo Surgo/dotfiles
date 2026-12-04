@@ -226,7 +226,9 @@ vim.lsp.config("lua_ls", {
 		})
 	end,
 	settings = {
-		Lua = {},
+		Lua = {
+			format = { enable = false },
+		},
 	},
 })
 
@@ -314,6 +316,18 @@ vim.api.nvim_create_user_command("ToggleFormatOnSave", toggle_format_on_save, {}
 
 local format = function()
 	local bufnr = vim.api.nvim_get_current_buf()
-	lsp_format_on_save(bufnr)
+	local clients = vim.lsp.get_clients({ bufnr = bufnr, method = "textDocument/formatting" })
+	local has_client = function(is_null_ls)
+		return vim.iter(clients):any(function(client)
+			return (client.name == "null-ls") == is_null_ls
+		end)
+	end
+
+	if has_client(false) then
+		lsp_format_on_save(bufnr)
+	end
+	if has_client(true) and vim.g.format_on_save_enabled then
+		vim.lsp.buf.format({ bufnr = bufnr, name = "null-ls", async = false })
+	end
 end
 vim.api.nvim_create_user_command("Format", format, {})

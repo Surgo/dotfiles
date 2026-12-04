@@ -19,11 +19,16 @@ vim.schedule(function()
 			"jsonls",
 			-- Lua
 			"lua_ls",
+			"stylua",
+			-- Markdown
+			"rumdl",
 			-- Python
 			"pylsp",
 			"ruff",
 			-- Rust
 			"rust_analyzer",
+			-- Shell
+			"bashls",
 			-- SQL
 			"sqruff",
 			-- Terraform
