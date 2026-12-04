@@ -2,8 +2,6 @@ vim.schedule(function()
 	require("mason").setup({})
 
 	require("mason-lspconfig").setup({
-		-- Python servers are gated by refresh_python_ls() in plugins/lspconfig.lua
-		automatic_enable = { exclude = { "pylsp", "ruff" } },
 		ensure_installed = {
 			-- https://github.com/mason-org/mason-lspconfig.nvim?tab=readme-ov-file#available-lsp-servers
 			-- All

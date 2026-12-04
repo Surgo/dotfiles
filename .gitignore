@@ -21,6 +21,8 @@
 !.config/nvim
 !.config/nvim/*.lua
 !.config/nvim/*.template
+!.config/nvim/after
+!.config/nvim/after/**
 !.config/nvim/lua
 !.config/nvim/lua/**
 !.config/nvim/pack
