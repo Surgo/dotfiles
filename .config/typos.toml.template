@@ -3,6 +3,10 @@ ignore-hidden = false
 ignore-dot = false
 
 [default]
+extend-ignore-re = [
+  # Mnemonic shortcut labels such as "[E]rror" or "In[J]ections"
+  "\\w*\\[[A-Za-z]\\]\\w*",
+]
 extend-ignore-words-re = [
   "^[a-zA-Z]{1,2}$",
 ]

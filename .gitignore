@@ -46,6 +46,7 @@
 !.config/tmux/tmux.conf
 !.config/tmux/plugins
 !.config/tmux/plugins/**
+!.config/typos.toml.template
 !.config/yamlfmt
 !.config/yamlfmt/**
 !.config/zsh
@@ -69,4 +70,4 @@
 .config/zsh/.zcompdump*
 .config/zsh/.zsh_history
 .config/zsh/.zsh_sessions
-.config/nvim/typos.toml
+.config/typos.toml
