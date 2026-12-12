@@ -66,6 +66,16 @@ source "${ZSH}/oh-my-zsh.sh"
 setopt no_share_history
 setopt inc_append_history
 
+# Remove when ohmyzsh/ohmyzsh#13929 and ohmyzsh/ohmyzsh#14180 are merged
+zmodload zsh/datetime
+_per_directory_history_fix() {
+  HISTFILE="${_per_directory_history_directory}"
+  [[ -o hist_ignore_space && "$1" == " "* ]] && return 0
+  print -r -- ": ${EPOCHSECONDS}:0;${1%%$'\n'}" >>| "${_per_directory_history_global}"
+  return 0
+}
+add-zsh-hook zshaddhistory _per_directory_history_fix
+
 if [ -x "$(command -v fnm)" ]; then
   eval "$(fnm env --use-on-cd --shell zsh)"
 fi
