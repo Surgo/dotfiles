@@ -57,7 +57,7 @@ plugins+=(1password aliases command-not-found direnv dotenv per-directory-histor
 ## Colorize
 plugins+=(colored-man-pages colorize)
 ## Devtools
-plugins+=(tmux vscode)
+plugins+=(codex tmux vscode)
 plugins+=(docker docker-compose)
 plugins+=(git gitfast gitignore gh tig)
 plugins+=(aws terraform)

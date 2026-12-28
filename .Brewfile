@@ -40,7 +40,6 @@ if OS.mac?
   cask "google-japanese-ime"
   cask "iterm2"
   cask "itermai"
-  cask "jordanbaird-ice"
   cask "keybase"
   cask "keyclu"
   cask "obsidian"
