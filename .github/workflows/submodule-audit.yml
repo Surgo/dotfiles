@@ -22,4 +22,6 @@ jobs:
           persist-credentials: false
 
       - name: Audit changed gitlinks
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 .bin/audit_submodules.py HEAD^1 HEAD
