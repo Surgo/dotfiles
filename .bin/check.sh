@@ -55,8 +55,9 @@ vim -N -u .config/vim/vimrc -i NONE -n -es .config/vim/vimrc \
 	-S .bin/check_vim.vim
 
 echo "## Check Neovim"
-nvim --headless --cmd 'let g:dotfiles_check = 1' .config/nvim/init.lua \
-	-c 'lua vim.schedule(function()
+check_nvim() {
+	nvim --headless --cmd 'let g:dotfiles_check = 1' .config/nvim/init.lua \
+		-c 'lua vim.schedule(function()
 		local ok, err = pcall(dofile, ".bin/check_nvim.lua")
 		if not ok then
 			print(err)
@@ -64,3 +65,12 @@ nvim --headless --cmd 'let g:dotfiles_check = 1' .config/nvim/init.lua \
 		end
 		vim.cmd("noautocmd qa!")
 	end)'
+}
+check_nvim || {
+	status=$?
+	if [ "${status}" -ne 75 ] || [ "${DOTFILES_INSTALL}" != 1 ]; then
+		exit "${status}"
+	fi
+	echo "Mason reported ENOTCONN after installation. Verifying without repairs." >&2
+	DOTFILES_INSTALL=0 check_nvim
+}
