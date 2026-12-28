@@ -28,6 +28,5 @@ if [ "${1:-}" != --init ]; then
 	.bin/update_gitignore_global.sh
 fi
 .bin/build_zcomp.sh
-.bin/build_bat.sh
 .bin/configure_nvim.sh
 .bin/check.sh --install

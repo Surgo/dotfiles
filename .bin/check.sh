@@ -34,7 +34,14 @@ if printf '%s\n' "${modules}" | grep '^[^ ]'; then
 	echo "Submodules do not match the checkout" >&2
 	exit 1
 fi
-bat --list-themes --color=never | grep -F 'Catppuccin Mocha'
+echo "## Check bat"
+if [ "${DOTFILES_INSTALL}" = 1 ]; then
+	.bin/build_bat.sh
+fi
+if ! bat --list-themes --color=never | grep -Fx "Catppuccin Mocha"; then
+	echo "Cannot load Catppuccin Mocha. Run .bin/build_bat.sh then retry .bin/check.sh." >&2
+	exit 1
+fi
 
 echo "## Check Zsh"
 zsh -ic '

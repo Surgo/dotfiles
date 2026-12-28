@@ -50,7 +50,7 @@ On Linux, add Homebrew to your PATH as directed by its installer.
 - `.bin/check.sh` checks the checkout, Homebrew packages, bat theme,
   Zsh completions and plugins, Neovim startup, parsers and Mason tools.
   ShellCheck and shfmt run when available. A failed check exits nonzero.
-- `.bin/check.sh --install` also installs missing parsers and Mason tools.
+- `.bin/check.sh --install` rebuilds the bat cache and installs missing parsers and Mason tools.
   Use it to retry after a network failure.
 
 ### Configure
