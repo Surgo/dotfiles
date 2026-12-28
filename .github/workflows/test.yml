@@ -36,7 +36,15 @@ jobs:
           brew-gh-api-token: ""
 
       - name: Install and verify dotfiles
-        run: .bin/init.sh
+        shell: bash
+        run: |
+          log="$RUNNER_TEMP/init.log"
+          if ! .bin/init.sh 2>&1 | tee "$log"; then
+            tail -n 5 "$log" | while IFS= read -r line || [[ -n "$line" ]]; do
+              echo "::error title=Setup failed::${line:0:500}"
+            done
+            exit 1
+          fi
 
       - name: Repeat setup
         run: .bin/init.sh
