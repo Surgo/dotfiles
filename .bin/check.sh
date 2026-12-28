@@ -28,7 +28,7 @@ if command -v shfmt >/dev/null; then
 fi
 
 echo "## Check dependencies"
-brew bundle check --file=.Brewfile
+HOMEBREW_NO_AUTO_UPDATE=1 brew bundle check --file=.Brewfile --no-upgrade --verbose
 modules=$(git submodule status --recursive)
 if printf '%s\n' "${modules}" | grep '^[^ ]'; then
 	echo "Submodules do not match the checkout" >&2
