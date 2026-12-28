@@ -1,6 +1,13 @@
 *
 
 # Allow list
+!/AGENTS.md
+!/.agents/
+!/.agents/skills/
+!/.agents/skills/dotfiles-check/
+!/.agents/skills/dotfiles-check/SKILL.md
+!/.agents/skills/dotfiles-setup/
+!/.agents/skills/dotfiles-setup/SKILL.md
 !.bin
 !.bin/**
 !.config
@@ -10,6 +17,7 @@
 !.config/claude/settings.json
 !.config/claude/statusline.sh
 !.config/codex/
+!.config/codex/config.toml.template
 !.config/codex/statusline.py
 !.config/gh
 !.config/gh/**

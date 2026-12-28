@@ -1,0 +1,2 @@
+# Default model for the local Codex CLI.
+model = "gpt-6.2-sol"
