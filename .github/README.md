@@ -58,6 +58,14 @@ GitHub Actions runs `.bin/init.sh` twice and then `.bin/check.sh` on Ubuntu
 and macOS. With `CI=true`, setup adds ShellCheck and shfmt and skips macOS
 desktop apps, automatic Homebrew updates, system settings and shell changes.
 
+### Submodule audit
+
+The Submodule audit runs on pull requests to main, including Dependabot
+updates. It checks new Git submodule pins against OSV without checking out
+or running plugin code. The job fails on an advisory match or lookup
+failure. Review changes to `.gitmodules` and upstream code separately.
+OSV coverage varies by project.
+
 ### Codex skills
 
 - `$dotfiles-setup` guides installation and CI reproduction.
