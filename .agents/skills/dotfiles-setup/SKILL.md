@@ -10,7 +10,7 @@ description: Set up or refresh Surgo/dotfiles on Linux or macOS, resume an inter
    Confirm the repository root with `git rev-parse --show-toplevel`, change
    to it and inspect `git status --short` and `git submodule status`.
    If invoked from another project, locate the intended checkout first.
-2. Check the prerequisites in `.github/README.md`. Verify Git, curl, make,
+2. Check the prerequisites in `.github/README.md`. Verify Git, `curl`, `make`,
    a C compiler, unzip, Node.js, npm and Python 3 with pip and venv.
    Put an existing nonstandard Homebrew installation on PATH first.
 3. Choose the command that matches the request.
