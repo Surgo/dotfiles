@@ -10,6 +10,6 @@ if ! find_brew; then
 fi
 brew bundle install --file=.Brewfile --no-upgrade
 
-if [ "$(uname -s)" = Darwin ] && [ ! -f "${HOME}/Library/LaunchAgents/com.github.domt4.homebrew-autoupdate.plist" ]; then
+if [ "${CI:-false}" != true ] && [ "$(uname -s)" = Darwin ] && [ ! -f "${HOME}/Library/LaunchAgents/com.github.domt4.homebrew-autoupdate.plist" ]; then
 	brew autoupdate start 86400 --upgrade --cleanup --immediate --sudo
 fi

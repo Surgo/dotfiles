@@ -1,0 +1,47 @@
+---
+name: Test
+
+"on":
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    env:
+      HOMEBREW_NO_ANALYTICS: "1"
+      NONINTERACTIVE: "1"
+      TERM: xterm-256color
+    steps:
+      - name: Check out dotfiles
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@90345081ed2e15d9782d3fb39f7d70ed114791ef
+        with:
+          brew-gh-api-token: ""
+
+      - name: Install and verify dotfiles
+        run: .bin/init.sh
+
+      - name: Repeat setup
+        run: .bin/init.sh
+
+      - name: Verify without repairs
+        run: |
+          .bin/check.sh
+          git diff --exit-code HEAD

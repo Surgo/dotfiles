@@ -24,7 +24,10 @@ brew "wget"
 brew "xz"
 brew "zsh"
 
-if OS.mac?
+if ENV["CI"] == "true"
+  brew "shellcheck"
+  brew "shfmt"
+elsif OS.mac?
   brew "m-cli"
   brew "mas"
   brew "pinentry-mac"  # For enter passphrase
