@@ -3,6 +3,15 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
+# Skip an empty system completion directory on container images.
+if [[ -d /usr/local/share/zsh/site-functions ]]; then
+  local -a site_functions=(/usr/local/share/zsh/site-functions/*(ND))
+  if (( ! ${#site_functions} )); then
+    fpath=(${fpath:#/usr/local/share/zsh/site-functions})
+  fi
+  unset site_functions
+fi
+
 # Paths for Oh My Zsh
 ZSH="${ZDOTDIR:-$HOME}/ohmyzsh"
 ZSH_CUSTOM="${ZDOTDIR:-$ZSH}/custom"
@@ -48,7 +57,7 @@ plugins+=(1password aliases command-not-found direnv dotenv per-directory-histor
 ## Colorize
 plugins+=(colored-man-pages colorize)
 ## Devtools
-plugins+=(tmux vscode)
+plugins+=(codex tmux vscode)
 plugins+=(docker docker-compose)
 plugins+=(git gitfast gitignore gh tig)
 plugins+=(aws terraform)

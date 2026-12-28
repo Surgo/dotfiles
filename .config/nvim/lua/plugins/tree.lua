@@ -5,7 +5,9 @@ vim.g.loaded_netrwPlugin = 1
 -- showing the tree of my current buffer from where i open up nvim-tree
 vim.g.nvim_tree_respect_buf_cwd = 1
 
+-- netrw is disabled above, so there is nothing to hijack.
 require("nvim-tree").setup({
+	hijack_netrw = false,
 	update_focused_file = {
 		enable = true,
 		update_cwd = true,
