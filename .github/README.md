@@ -60,11 +60,12 @@ desktop apps, automatic Homebrew updates, system settings and shell changes.
 
 ### Submodule audit
 
-The Submodule audit runs on pull requests to main, including Dependabot
-updates. It checks new Git submodule pins against OSV without checking out
-or running plugin code. The job fails on an advisory match or lookup
-failure. Review changes to `.gitmodules` and upstream code separately.
-OSV coverage varies by project.
+The submodule audit runs on pull requests to main, including Dependabot
+updates. It checks Git history and queries OSV without running plugin code.
+The job fails when an existing submodule URL changes, the old commit cannot
+be verified as an ancestor of the new one, or OSV reports an advisory.
+An unavailable OSV lookup is reported as unverified. Review upstream
+changes before merging because OSV coverage varies by project.
 
 ### Codex skills
 
