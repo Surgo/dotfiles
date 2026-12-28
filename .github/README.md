@@ -20,7 +20,7 @@
 
 ## Install
 
-The same scripts support macOS and Linux. Install Git, curl, a C compiler,
+The same scripts support macOS and Linux. Install Git, cURL, a C compiler,
 Make and unzip first. On macOS, use `xcode-select --install`. Mason also needs
 Node.js with npm and Python 3 with venv and pip available on your PATH.
 
