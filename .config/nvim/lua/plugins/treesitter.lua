@@ -1,4 +1,4 @@
-require("nvim-treesitter").install({
+local languages = {
 	"astro",
 	"awk",
 	"bash",
@@ -45,7 +45,11 @@ require("nvim-treesitter").install({
 	"xml",
 	"yaml",
 	"zsh",
-})
+}
+
+if not vim.g.dotfiles_check then
+	require("nvim-treesitter").install(languages)
+end
 
 vim.api.nvim_create_autocmd("FileType", {
 	group = vim.api.nvim_create_augroup("TreesitterHighlight", { clear = true }),
@@ -53,3 +57,5 @@ vim.api.nvim_create_autocmd("FileType", {
 		pcall(vim.treesitter.start, event.buf)
 	end,
 })
+
+return languages

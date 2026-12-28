@@ -14,7 +14,7 @@ fi
 
 # Go
 export GOPATH="${HOME}/.go"
-if [ -x "$(command -v go)" ]; then
+if command -v go >/dev/null && go env GOROOT >/dev/null 2>&1; then
   export GOBIN="$(go env GOPATH)/bin"
   export PATH="$(go env GOROOT)/bin:$(go env GOPATH)/bin:${PATH}"
 fi

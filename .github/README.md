@@ -20,36 +20,38 @@
 
 ## Install
 
-- <details>
-  <summary>MacOS</summary>
+The same scripts support macOS and Linux. Install Git, curl, a C compiler,
+Make and unzip first. On macOS, use `xcode-select --install`. Mason also needs
+Node.js with npm and Python 3 with venv and pip available on your PATH.
 
-  ```sh
-  # Install Xcode command line tools
-  xcode-select --install
+The commands below assume a fresh home directory. Back up existing dotfiles
+before using your home directory as the checkout.
 
-  # Clone the repository
-  cd "${HOME}"
-  git init --initial-branch=main
-  git remote add origin git@github.com:Surgo/dotfiles.git
-  git pull origin main
-  git submodule update --init --recursive
+```sh
+cd "${HOME}"
+git init --initial-branch=main
+git remote add origin https://github.com/Surgo/dotfiles.git
+git pull origin main
+.bin/init.sh
+```
 
-  # Run the bootstrap script
-  ~/.bin/init.sh
-  ```
-
-  </details>
+You can rerun `.bin/init.sh` after an interrupted install. It checks out
+the pinned submodules, installs missing Homebrew dependencies, rebuilds
+caches and native extensions, and waits for Tree-sitter and Mason.
+The macOS section of `.Brewfile` includes desktop apps. Only macOS setup
+configures iTerm2, 1Password, automatic Homebrew updates and the login shell.
+On Linux, add Homebrew to your PATH as directed by its installer.
 
 ## Usage
 
-- <details>
-  <summary>Update or re-generate dependencies</summary>
-
-  ```sh
-  ~/.bin/update.sh
-  ```
-
-  </details>
+- `.bin/update.sh` repeats the shared setup and refreshes
+  `~/.config/git/ignore`. On macOS it also installs system updates.
+  Both commands use `brew bundle --no-upgrade` and finish with checks.
+- `.bin/check.sh` checks the checkout, Homebrew packages, bat theme,
+  Zsh completions and plugins, Neovim startup, parsers and Mason tools.
+  ShellCheck and shfmt run when available. A failed check exits nonzero.
+- `.bin/check.sh --install` also installs missing parsers and Mason tools.
+  Use it to retry after a network failure.
 
 ### Configure
 
