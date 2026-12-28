@@ -49,11 +49,13 @@ for _, server in ipairs(require("mason-lspconfig.settings").current.ensure_insta
 end
 
 local pending = 0
+local started = false
 local missing = {}
 for _, name in ipairs(names) do
 	local pkg = registry.get_package(name)
 	if not pkg:is_installed() then
 		if install then
+			started = true
 			pending = pending + 1
 			pkg:install({}, function(ok)
 				if not ok then
@@ -71,4 +73,10 @@ assert(vim.wait(timeout, function()
 end), "Mason install timed out")
 assert(#missing == 0, "Missing Mason packages: " .. table.concat(missing, ", "))
 print("Mason packages installed: " .. #names)
+-- A macOS child process can close its pipe before Mason shuts down stdin.
+-- Only retry after all installers succeeded. Recheck in a fresh process.
+if started and vim.v.errmsg:find("ENOTCONN", 1, true) and vim.v.errmsg:find("mason-core/async/", 1, true) then
+	print(vim.v.errmsg)
+	vim.cmd("noautocmd cquit 75")
+end
 assert(vim.v.errmsg == "", vim.v.errmsg)

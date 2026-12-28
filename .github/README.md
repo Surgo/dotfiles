@@ -54,6 +54,10 @@ On Linux, add Homebrew to your PATH as directed by its installer.
 - `.bin/check.sh --install` rebuilds the bat cache and installs missing parsers and Mason tools.
   Use it to retry after a network failure.
 
+GitHub Actions runs `.bin/init.sh` twice and then `.bin/check.sh` on Ubuntu
+and macOS. With `CI=true`, setup adds ShellCheck and shfmt and skips macOS
+desktop apps, automatic Homebrew updates, system settings and shell changes.
+
 ### Configure
 
 - Edit [`*.template`](https://github.com/search?q=repo%3ASurgo%2Fdotfiles+path%3A*.template&type=code) files

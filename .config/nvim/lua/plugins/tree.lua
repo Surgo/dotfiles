@@ -38,7 +38,9 @@ require("nvim-tree").setup({
 local function open_nvim_tree()
 	require("nvim-tree.api").tree.open()
 end
-vim.api.nvim_create_autocmd({ "VimEnter" }, { callback = open_nvim_tree })
+if #vim.api.nvim_list_uis() > 0 then
+	vim.api.nvim_create_autocmd({ "VimEnter" }, { callback = open_nvim_tree })
+end
 vim.api.nvim_create_autocmd("BufEnter", {
 	nested = true,
 	callback = function()

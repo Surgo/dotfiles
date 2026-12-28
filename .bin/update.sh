@@ -14,7 +14,7 @@ esac
 git -c url.https://github.com/.insteadOf=git@github.com: submodule update --init --recursive
 .bin/install_brew.sh
 find_brew
-if [ "$(uname -s)" = Darwin ]; then
+if [ "${CI:-false}" != true ] && [ "$(uname -s)" = Darwin ]; then
 	if [ "${1:-}" = --init ]; then
 		.bin/configure_mac.sh
 		.bin/configure_iterm2.sh
