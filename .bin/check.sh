@@ -50,6 +50,10 @@ zsh -ic '
 	whence -w omz p10k _zsh_autosuggest_start _zsh_highlight
 '
 
+echo "## Check Vim"
+vim -N -u .config/vim/vimrc -i NONE -n -es .config/vim/vimrc \
+	-S .bin/check_vim.vim
+
 echo "## Check Neovim"
 nvim --headless --cmd 'let g:dotfiles_check = 1' .config/nvim/init.lua \
 	-c 'lua vim.schedule(function()

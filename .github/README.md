@@ -48,7 +48,8 @@ On Linux, add Homebrew to your PATH as directed by its installer.
   `~/.config/git/ignore`. On macOS it also installs system updates.
   Both commands use `brew bundle --no-upgrade` and finish with checks.
 - `.bin/check.sh` checks the checkout, Homebrew packages, bat theme,
-  Zsh completions and plugins, Neovim startup, parsers and Mason tools.
+  Zsh completions and plugins, Vim and Neovim startup, Tree-sitter parsers
+  and Mason tools.
   ShellCheck and shfmt run when available. A failed check exits nonzero.
 - `.bin/check.sh --install` rebuilds the bat cache and installs missing parsers and Mason tools.
   Use it to retry after a network failure.
