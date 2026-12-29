@@ -58,6 +58,14 @@ GitHub Actions runs `.bin/init.sh` twice and then `.bin/check.sh` on Ubuntu
 and macOS. With `CI=true`, setup adds ShellCheck and shfmt and skips macOS
 desktop apps, automatic Homebrew updates, system settings and shell changes.
 
+### Neovim upgrade watch
+
+The daily Ubuntu workflow installs or upgrades Neovim and checks startup on
+the default branch. The job summary lists the version and any deprecation
+warnings found in the startup output. It opens an issue for each warning
+without an existing open issue. Set the repository Actions variable
+`NEOVIM_WARNING_ASSIGNEE` to assign those issues to a GitHub user.
+
 ### Codex skills
 
 - `$dotfiles-setup` guides installation and CI reproduction.

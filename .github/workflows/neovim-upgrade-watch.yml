@@ -1,0 +1,84 @@
+---
+name: Neovim upgrade watch
+
+"on":
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neovim-upgrade-watch
+
+jobs:
+  check:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HOMEBREW_NO_ANALYTICS: "1"
+      NONINTERACTIVE: "1"
+      TERM: xterm-256color
+    outputs:
+      warnings: ${{ steps.startup.outputs.warnings }}
+    steps:
+      - name: Check out dotfiles
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@90345081ed2e15d9782d3fb39f7d70ed114791ef
+
+      - name: Install or upgrade Neovim
+        run: |
+          brew update
+          if [ -n "$(brew list --versions neovim)" ]; then
+            brew upgrade neovim
+          else
+            brew install neovim
+          fi
+
+      - name: Set up dotfiles
+        id: setup
+        run: .bin/init.sh
+
+      - name: Capture Neovim startup diagnostics
+        id: startup
+        if: always() && steps.setup.outcome != 'skipped' && !cancelled()
+        shell: bash
+        run: |
+          export XDG_CONFIG_HOME="$GITHUB_WORKSPACE/.config"
+          status=0
+          timeout 60s nvim --headless --cmd 'let g:dotfiles_check = 1' .config/nvim/init.lua \
+            -c 'lua vim.defer_fn(function()
+              local err = vim.v.errmsg
+              print(vim.fn.execute("messages"))
+              if err ~= "" then vim.cmd("noautocmd cquit") end
+              vim.cmd("noautocmd qa!")
+            end, 2000)' > "$RUNNER_TEMP/neovim-startup.log" 2>&1 || status=$?
+          python3 .bin/neovim_upgrade_report.py collect "$RUNNER_TEMP/neovim-startup.log"
+          exit "$status"
+
+  notify:
+    needs: check
+    if: always() && !cancelled() && needs.check.outputs.warnings != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out report code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Open issues for unreported warnings
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEOVIM_WARNINGS: ${{ needs.check.outputs.warnings }}
+          NEOVIM_WARNING_ASSIGNEE: ${{ vars.NEOVIM_WARNING_ASSIGNEE }}
+        run: python3 .bin/neovim_upgrade_report.py notify
