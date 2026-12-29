@@ -29,3 +29,16 @@ When authorized to repair missing parsers or Mason tools, run
 `.bin/check.sh --install`. This also rebuilds the bat cache. Wait for it to
 finish and rerun `.bin/check.sh` without repair flags. Report the platform,
 failed or skipped checks and any remaining Git changes.
+
+## Diagnose GitHub Actions
+
+- Use `gh pr checks` to identify the failing job. Read its logs or check
+  annotations before changing the workflow. A job that never acquired a
+  runner has no test result.
+- For cache issues, distinguish cache restoration from checkout and
+  installation. Compare the cache key and ref. An unrelated PR cannot reuse
+  a cache saved under another PR's merge ref.
+- For Neovim upgrade warnings, inspect the Neovim upgrade watch summary and
+  linked Issue. Reproduce against the recorded version. The workflow reports
+  startup deprecations and deduplicates against open Issues. For assignment,
+  use the `NEOVIM_WARNING_ASSIGNEE` Actions variable.

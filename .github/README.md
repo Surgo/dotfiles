@@ -54,28 +54,6 @@ On Linux, add Homebrew to your PATH as directed by its installer.
 - `.bin/check.sh --install` rebuilds the bat cache and installs missing parsers and Mason tools.
   Use it to retry after a network failure.
 
-GitHub Actions runs `.bin/init.sh` twice and then `.bin/check.sh` on Ubuntu.
-The macOS job is temporarily paused due to hosted runner availability. With `CI=true`, setup adds ShellCheck and shfmt and skips macOS
-desktop apps, automatic Homebrew updates, system settings and shell changes.
-CI reuses Homebrew, npm and pip download caches and caches submodule
-Git metadata in `.git/modules` before running plugin code. Each run still installs its dependencies and checks out the
-submodule commits recorded in Git.
-
-### Codex skills
-
-- `$dotfiles-setup` guides installation and CI reproduction.
-- `$dotfiles-check` guides verification and troubleshooting.
-
-When the checkout is your home directory, Codex may discover these skills
-from other projects. Use them only for this repository.
-
-### Default Codex CLI model
-
-The [Codex configuration template](../.config/codex/config.toml.template)
-selects GPT-6.2 Sol. Merge its top-level `model` setting into
-`~/.codex/config.toml`, preserving your other settings. This setting applies
-to the local Codex CLI. Codex Cloud has its own model selection.
-
 ### Configure
 
 - Edit [`*.template`](https://github.com/search?q=repo%3ASurgo%2Fdotfiles+path%3A*.template&type=code) files
