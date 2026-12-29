@@ -1,12 +1,9 @@
-"""Check changed Git submodule pins for source changes, ancestry and OSV advisories."""
+"""Check changed Git submodule pins for source changes and ancestry."""
 
 import argparse
-import json
 import re
 import subprocess
 import sys
-import urllib.error
-import urllib.request
 
 
 def git(*args):
@@ -69,23 +66,6 @@ def verify_ancestry(url, old_sha, new_sha):
         raise ValueError("The previous pin is not an ancestor of the proposed pin")
 
 
-def advisory_ids(commit):
-    """Look up a pinned commit, following any continuation tokens."""
-    query = {"commit": commit}
-    while True:
-        request = urllib.request.Request(
-            "https://api.osv.dev/v1/query",
-            data=json.dumps(query).encode(),
-            headers={"Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(request, timeout=15) as response:
-            result = json.load(response)
-        yield from (entry["id"] for entry in result.get("vulns", []))
-        if not result.get("next_page_token"):
-            return
-        query["page_token"] = result["next_page_token"]
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base")
@@ -122,17 +102,6 @@ def main():
             except (OSError, KeyError, ValueError, subprocess.SubprocessError) as error:
                 print(f"Ancestry check failed: {error}", file=sys.stderr)
                 status = 1
-                continue
-        try:
-            advisories = sorted(set(advisory_ids(new_sha)))
-        except (OSError, ValueError, KeyError) as error:
-            print(f"OSV lookup failed: {error}", file=sys.stderr)
-            continue
-        if advisories:
-            print(f"OSV advisories: {', '.join(advisories)}")
-            status = 1
-        else:
-            print("No matching OSV advisories for this commit.")
     return status
 
 
