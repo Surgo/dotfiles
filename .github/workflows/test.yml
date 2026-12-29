@@ -47,9 +47,7 @@ jobs:
           {
             echo "npm_config_cache=$RUNNER_TEMP/dotfiles-npm"
             echo "PIP_CACHE_DIR=$RUNNER_TEMP/dotfiles-pip"
-            echo "DOTFILES_GIT_REFERENCE=$RUNNER_TEMP/dotfiles-git-objects"
           } >> "$GITHUB_ENV"
-          git init --bare "$RUNNER_TEMP/dotfiles-git-objects"
 
       - name: Cache dependency downloads
         uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3
@@ -62,14 +60,26 @@ jobs:
           restore-keys: |
             downloads-v1-${{ runner.os }}-${{ runner.arch }}-
 
-      - name: Cache submodule Git objects
-        id: git-objects
-        uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3
+      - name: Restore submodule cache
+        id: submodules
+        uses: actions/cache/restore@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3
         with:
-          path: ${{ env.DOTFILES_GIT_REFERENCE }}/objects/pack
-          key: git-objects-v1-${{ runner.os }}-${{ steps.cache-keys.outputs.gitlinks }}
+          path: .git/modules
+          key: submodules-v1-${{ runner.os }}-${{ hashFiles('.gitmodules') }}-${{ steps.cache-keys.outputs.gitlinks }}
           restore-keys: |
-            git-objects-v1-${{ runner.os }}-
+            submodules-v1-${{ runner.os }}-${{ hashFiles('.gitmodules') }}-
+
+      - name: Initialize pinned submodules
+        run: |
+          git -c url.https://github.com/.insteadOf=git@github.com: submodule update --init --recursive
+
+      # Save Git metadata before the setup checks execute plugin code.
+      - name: Save submodule cache
+        if: steps.submodules.outputs.cache-hit != 'true'
+        uses: actions/cache/save@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3
+        with:
+          path: .git/modules
+          key: ${{ steps.submodules.outputs.cache-primary-key }}
 
       - name: Install and verify dotfiles
         shell: bash
@@ -89,16 +99,3 @@ jobs:
         run: |
           .bin/check.sh
           git diff --exit-code HEAD
-
-      - name: Pack checked submodule objects for reuse
-        if: steps.git-objects.outputs.cache-hit != 'true'
-        shell: bash
-        run: |
-          # Submodule clones dissociate from the reference before this step.
-          # Refresh the cached pack directory with the current checkout's objects.
-          find "$DOTFILES_GIT_REFERENCE/objects/pack" -type f -delete
-          # The submodule shell expands the reference path.
-          # shellcheck disable=SC2016
-          git submodule foreach --recursive '
-            git pack-objects --all "$DOTFILES_GIT_REFERENCE/objects/pack/pack"
-          '
