@@ -3,9 +3,11 @@ name: Test
 
 "on":
   pull_request:
-    branches: [main]
+    branches:
+      - main
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -19,7 +21,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # Restore macos-latest when hosted runners are available again.
+        os:
+          - ubuntu-latest
     env:
       HOMEBREW_NO_ANALYTICS: "1"
       NONINTERACTIVE: "1"
@@ -32,8 +36,52 @@ jobs:
 
       - name: Set up Homebrew
         uses: Homebrew/actions/setup-homebrew@90345081ed2e15d9782d3fb39f7d70ed114791ef
+
+      - name: Resolve cache keys
+        id: cache-keys
+        shell: bash
+        run: |
+          {
+            echo "brew-downloads=$(brew --cache)/downloads"
+            echo "week=$(date -u +%Y-%U)"
+            echo "gitlinks=$(git ls-tree -r HEAD | awk '$1 == "160000"' | git hash-object --stdin)"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "npm_config_cache=$RUNNER_TEMP/dotfiles-npm"
+            echo "PIP_CACHE_DIR=$RUNNER_TEMP/dotfiles-pip"
+          } >> "$GITHUB_ENV"
+
+      - name: Cache dependency downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          brew-gh-api-token: ""
+          path: |
+            ${{ steps.cache-keys.outputs.brew-downloads }}
+            ${{ env.npm_config_cache }}/_cacache
+            ${{ env.PIP_CACHE_DIR }}
+          key: downloads-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-keys.outputs.week }}-${{ hashFiles('.Brewfile', '.config/nvim/lua/plugins/mason*.lua') }}
+          restore-keys: |
+            downloads-v1-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Restore submodule cache
+        id: submodules
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .git/modules
+          key: submodules-v1-${{ runner.os }}-${{ hashFiles('.gitmodules') }}-${{ steps.cache-keys.outputs.gitlinks }}
+          restore-keys: |
+            submodules-v1-${{ runner.os }}-${{ hashFiles('.gitmodules') }}-
+
+      - name: Initialize pinned submodules
+        run: |
+          git -c url.https://github.com/.insteadOf=git@github.com: submodule update --init --recursive
+
+      # Save Git metadata before the setup checks execute plugin code.
+      - name: Save submodule cache
+        if: steps.submodules.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .git/modules
+          key: ${{ steps.submodules.outputs.cache-primary-key }}
 
       - name: Install and verify dotfiles
         shell: bash

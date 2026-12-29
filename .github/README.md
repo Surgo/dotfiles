@@ -54,9 +54,12 @@ On Linux, add Homebrew to your PATH as directed by its installer.
 - `.bin/check.sh --install` rebuilds the bat cache and installs missing parsers and Mason tools.
   Use it to retry after a network failure.
 
-GitHub Actions runs `.bin/init.sh` twice and then `.bin/check.sh` on Ubuntu
-and macOS. With `CI=true`, setup adds ShellCheck and shfmt and skips macOS
+GitHub Actions runs `.bin/init.sh` twice and then `.bin/check.sh` on Ubuntu.
+The macOS job is temporarily paused due to hosted runner availability. With `CI=true`, setup adds ShellCheck and shfmt and skips macOS
 desktop apps, automatic Homebrew updates, system settings and shell changes.
+CI reuses Homebrew, npm and pip download caches and caches submodule
+Git metadata in `.git/modules` before running plugin code. Each run still installs its dependencies and checks out the
+submodule commits recorded in Git.
 
 ### Neovim upgrade watch
 
