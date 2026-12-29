@@ -86,7 +86,16 @@ _per_directory_history_fix() {
 add-zsh-hook zshaddhistory _per_directory_history_fix
 
 if [ -x "$(command -v fnm)" ]; then
-  eval "$(fnm env --use-on-cd --shell zsh --log-level error)"
+  # fnm env writes its initial version notice even at the error log level.
+  local fnm_log_level="${FNM_LOGLEVEL:-info}"
+  local fnm_init
+  if fnm_init=$(fnm env --use-on-cd --shell zsh --log-level quiet); then
+    eval "${fnm_init}"
+    export FNM_LOGLEVEL="${fnm_log_level}"
+  else
+    print -u2 -- "fnm initialization failed. Run fnm env --use-on-cd --shell zsh to diagnose."
+  fi
+  unset fnm_init fnm_log_level
 fi
 
 # To customize prompt, run `p10k configure` or edit ~/.config/zsh/.p10k.zsh.
