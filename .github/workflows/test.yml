@@ -50,7 +50,7 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Cache dependency downloads
-        uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ${{ steps.cache-keys.outputs.brew-downloads }}
@@ -62,7 +62,7 @@ jobs:
 
       - name: Restore submodule cache
         id: submodules
-        uses: actions/cache/restore@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .git/modules
           key: submodules-v1-${{ runner.os }}-${{ hashFiles('.gitmodules') }}-${{ steps.cache-keys.outputs.gitlinks }}
@@ -76,7 +76,7 @@ jobs:
       # Save Git metadata before the setup checks execute plugin code.
       - name: Save submodule cache
         if: steps.submodules.outputs.cache-hit != 'true'
-        uses: actions/cache/save@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .git/modules
           key: ${{ steps.submodules.outputs.cache-primary-key }}
