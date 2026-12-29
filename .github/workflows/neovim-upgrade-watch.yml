@@ -49,19 +49,9 @@ jobs:
       - name: Capture Neovim startup diagnostics
         id: startup
         if: always() && steps.setup.outcome != 'skipped' && !cancelled()
-        shell: bash
-        run: |
-          export XDG_CONFIG_HOME="$GITHUB_WORKSPACE/.config"
-          status=0
-          timeout 60s nvim --headless --cmd 'let g:dotfiles_check = 1' .config/nvim/init.lua \
-            -c 'lua vim.defer_fn(function()
-              local err = vim.v.errmsg
-              print(vim.fn.execute("messages"))
-              if err ~= "" then vim.cmd("noautocmd cquit") end
-              vim.cmd("noautocmd qa!")
-            end, 2000)' > "$RUNNER_TEMP/neovim-startup.log" 2>&1 || status=$?
-          python3 .bin/neovim_upgrade_report.py collect "$RUNNER_TEMP/neovim-startup.log"
-          exit "$status"
+        env:
+          XDG_CONFIG_HOME: ${{ github.workspace }}/.config
+        run: python3 .bin/neovim_upgrade_report.py check
 
   notify:
     needs: check
