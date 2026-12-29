@@ -58,29 +58,6 @@ GitHub Actions runs `.bin/init.sh` twice and then `.bin/check.sh` on Ubuntu
 and macOS. With `CI=true`, setup adds ShellCheck and shfmt and skips macOS
 desktop apps, automatic Homebrew updates, system settings and shell changes.
 
-### Submodule audit
-
-The submodule audit runs on pull requests to main, including Dependabot
-updates. It checks Git history and queries OSV without running plugin code.
-The job fails when an existing submodule URL changes, the old commit cannot
-be verified as an ancestor of the new one, or OSV reports an advisory.
-An unavailable OSV lookup is reported as unverified. Review upstream
-changes before merging because OSV coverage varies by project.
-
-### Dependabot review comments
-
-After the Test workflow finishes for a Dependabot PR, a separate workflow
-reviews the upstream diff and updates an English comment. The comment includes
-commit changes, available CI warning excerpts, security concerns, and suggested
-configuration changes. Treat the AI output as advisory.
-
-Set `OPENAI_API_KEY` in repository Actions secrets to enable AI review.
-The optional `OPENAI_REVIEW_MODEL` Actions variable overrides `gpt-5-mini`.
-Diff excerpts, selected checked-in configuration, and warning excerpts are
-sent to OpenAI. The review uses the default branch's code and reads the
-PR's Git objects without executing them. Enable it by merging the workflow
-into the default branch.
-
 ### Codex skills
 
 - `$dotfiles-setup` guides installation and CI reproduction.
