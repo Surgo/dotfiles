@@ -10,11 +10,12 @@ name: Submodule audit
       - synchronize
       - reopened
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   submodule-audit:
+    permissions:
+      contents: read
     name: Submodule audit
     runs-on: ubuntu-latest
     timeout-minutes: 5
