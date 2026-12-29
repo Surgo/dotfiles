@@ -35,6 +35,42 @@ jobs:
         with:
           brew-gh-api-token: ""
 
+      - name: Resolve cache keys
+        id: cache-keys
+        shell: bash
+        run: |
+          {
+            echo "brew-downloads=$(brew --cache)/downloads"
+            echo "week=$(date -u +%Y-%U)"
+            echo "gitlinks=$(git ls-tree -r HEAD | awk '$1 == "160000"' | git hash-object --stdin)"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "npm_config_cache=$RUNNER_TEMP/dotfiles-npm"
+            echo "PIP_CACHE_DIR=$RUNNER_TEMP/dotfiles-pip"
+            echo "DOTFILES_GIT_REFERENCE=$RUNNER_TEMP/dotfiles-git-objects"
+          } >> "$GITHUB_ENV"
+          git init --bare "$RUNNER_TEMP/dotfiles-git-objects"
+
+      - name: Cache dependency downloads
+        uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3
+        with:
+          path: |
+            ${{ steps.cache-keys.outputs.brew-downloads }}
+            ${{ env.npm_config_cache }}/_cacache
+            ${{ env.PIP_CACHE_DIR }}
+          key: downloads-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-keys.outputs.week }}-${{ hashFiles('.Brewfile', '.config/nvim/lua/plugins/mason*.lua') }}
+          restore-keys: |
+            downloads-v1-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Cache submodule Git objects
+        id: git-objects
+        uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3
+        with:
+          path: ${{ env.DOTFILES_GIT_REFERENCE }}/objects/pack
+          key: git-objects-v1-${{ runner.os }}-${{ steps.cache-keys.outputs.gitlinks }}
+          restore-keys: |
+            git-objects-v1-${{ runner.os }}-
+
       - name: Install and verify dotfiles
         shell: bash
         run: |
@@ -53,3 +89,16 @@ jobs:
         run: |
           .bin/check.sh
           git diff --exit-code HEAD
+
+      - name: Pack checked submodule objects for reuse
+        if: steps.git-objects.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          # Submodule clones dissociate from the reference before this step.
+          # Refresh the cached pack directory with the current checkout's objects.
+          find "$DOTFILES_GIT_REFERENCE/objects/pack" -type f -delete
+          # The submodule shell expands the reference path.
+          # shellcheck disable=SC2016
+          git submodule foreach --recursive '
+            git pack-objects --all "$DOTFILES_GIT_REFERENCE/objects/pack/pack"
+          '

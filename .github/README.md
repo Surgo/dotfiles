@@ -57,6 +57,9 @@ On Linux, add Homebrew to your PATH as directed by its installer.
 GitHub Actions runs `.bin/init.sh` twice and then `.bin/check.sh` on Ubuntu
 and macOS. With `CI=true`, setup adds ShellCheck and shfmt and skips macOS
 desktop apps, automatic Homebrew updates, system settings and shell changes.
+CI reuses Homebrew, npm and pip download caches and cached Git objects for
+submodules. Each run still installs its dependencies and checks out the
+submodule commits recorded in Git.
 
 ### Codex skills
 

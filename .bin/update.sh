@@ -11,7 +11,13 @@ case ${1:-} in
 	;;
 esac
 
-git -c url.https://github.com/.insteadOf=git@github.com: submodule update --init --recursive
+(
+	set --
+	if [ -n "${DOTFILES_GIT_REFERENCE:-}" ]; then
+		set -- --reference "${DOTFILES_GIT_REFERENCE}" --dissociate
+	fi
+	git -c url.https://github.com/.insteadOf=git@github.com: submodule update --init --recursive "$@"
+)
 .bin/install_brew.sh
 find_brew
 if [ "${CI:-false}" != true ] && [ "$(uname -s)" = Darwin ]; then
