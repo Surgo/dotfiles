@@ -86,7 +86,7 @@ _per_directory_history_fix() {
 add-zsh-hook zshaddhistory _per_directory_history_fix
 
 if [ -x "$(command -v fnm)" ]; then
-  eval "$(fnm env --use-on-cd --shell zsh)"
+  eval "$(fnm env --use-on-cd --shell zsh --log-level error)"
 fi
 
 # To customize prompt, run `p10k configure` or edit ~/.config/zsh/.p10k.zsh.
