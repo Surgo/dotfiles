@@ -20,7 +20,8 @@ jobs:
       fail-fast: false
       matrix:
         # Restore macos-latest when hosted runners are available again.
-        os: [ubuntu-latest]
+        os:
+          - ubuntu-latest
     env:
       HOMEBREW_NO_ANALYTICS: "1"
       NONINTERACTIVE: "1"
