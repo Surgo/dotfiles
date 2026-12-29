@@ -48,13 +48,17 @@ def sources(revision):
     return result
 
 
-def verify_ancestry(url, old_sha, new_sha):
+def upstream_repository(url):
     match = re.fullmatch(
         r"(?:git@github\.com:|https://github\.com/)([A-Za-z0-9_-]+/[A-Za-z0-9_.-]+)", url
     )
     if not match:
         raise ValueError("Unsupported upstream URL for ancestry verification")
-    repo = match[1].removesuffix(".git")
+    return match[1].removesuffix(".git")
+
+
+def verify_ancestry(url, old_sha, new_sha):
+    repo = upstream_repository(url)
     result = subprocess.check_output(
         ["gh", "api", f"repos/{repo}/compare/{old_sha}...{new_sha}",
          "--jq", "[.status, .merge_base_commit.sha] | @tsv"],
