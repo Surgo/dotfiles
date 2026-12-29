@@ -34,8 +34,6 @@ jobs:
 
       - name: Set up Homebrew
         uses: Homebrew/actions/setup-homebrew@90345081ed2e15d9782d3fb39f7d70ed114791ef
-        with:
-          brew-gh-api-token: ""
 
       - name: Resolve cache keys
         id: cache-keys
