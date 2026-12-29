@@ -84,6 +84,29 @@ jobs:
           path: .git/modules
           key: ${{ steps.submodules.outputs.cache-primary-key }}
 
+      - name: Resolve Tree-sitter cache key
+        id: treesitter
+        shell: bash
+        run: |
+          if [ ! -x "$(brew --prefix neovim)/bin/nvim" ]; then
+            brew install neovim
+          fi
+          {
+            echo "neovim=$(nvim --version | git hash-object --stdin)"
+            echo "site=$(nvim --clean --headless '+lua io.write(vim.fn.stdpath("data") .. "/site")' +qa)"
+            echo "pin=$(git rev-parse HEAD:.config/nvim/pack/plugins/start/treesitter)"
+            echo "image=${ImageOS:-unknown}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Cache Tree-sitter parsers and queries
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ steps.treesitter.outputs.site }}/parser
+            ${{ steps.treesitter.outputs.site }}/parser-info
+            ${{ steps.treesitter.outputs.site }}/queries
+          key: treesitter-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.treesitter.outputs.image }}-${{ steps.treesitter.outputs.neovim }}-${{ steps.treesitter.outputs.pin }}-${{ hashFiles('.config/nvim/lua/plugins/treesitter.lua') }}
+
       - name: Install and verify dotfiles
         shell: bash
         run: |
