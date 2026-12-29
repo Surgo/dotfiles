@@ -8,6 +8,8 @@
 !/.agents/skills/dotfiles-check/SKILL.md
 !/.agents/skills/dotfiles-setup/
 !/.agents/skills/dotfiles-setup/SKILL.md
+!/.agents/skills/dotfiles-submodule-review/
+!/.agents/skills/dotfiles-submodule-review/SKILL.md
 !.bin
 !.bin/**
 !.config
